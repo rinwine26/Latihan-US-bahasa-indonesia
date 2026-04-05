@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Latihan Soal B. Indonesia - Kurikulum Merdeka</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+:root{
+  --bg:#09090B;--card:#18181B;--card-hover:#1F1F23;--border:#27272A;
+  --accent:#E8A838;--accent-dim:rgba(232,168,56,.15);--accent-glow:rgba(232,168,56,.35);
+  --correct:#10B981;--correct-dim:rgba(16,185,129,.12);
+  --incorrect:#EF4444;--incorrect-dim:rgba(239,68,68,.12);
+  --text:#FAFAFA;--text-secondary:#A1A1AA;--muted:#52525B;
+  --radius:14px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:'Space Grotesk',sans-serif;background:var(--bg);color:var(--text);
+  min-height:100vh;overflow-x:hidden;position:relative;
+}
+.bg-layer{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.bg-blob{
+  position:absolute;border-radius:50%;filter:blur(100px);opacity:.18;
+  animation:blobFloat 18s ease-in-out infinite alternate;
+}
+.bg-blob:nth-child(1){width:500px;height:500px;background:var(--accent);top:-10%;left:-10%;animation-delay:0s}
+.bg-blob:nth-child(2){width:400px;height:400px;background:#6366F1;bottom:-10%;right:-10%;animation-delay:-6s;animation-duration:22s}
+.bg-blob:nth-child(3){width:300px;height:300px;background:#EC4899;top:40%;left:50%;animation-delay:-12s;animation-duration:25s}
+@keyframes blobFloat{
+  0%{transform:translate(0,0) scale(1)}
+  33%{transform:translate(40px,-30px) scale(1.1)}
+  66%{transform:translate(-20px,40px) scale(.95)}
+  100%{transform:translate(30px,20px) scale(1.05)}
+}
+.grid-overlay{
+  position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:
+    linear-gradient(rgba(255,255,255,.015) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,255,255,.015) 1px,transparent 1px);
+  background-size:60px 60px;
+}
+#app{position:relative;z-index:1;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.screen{width:100%;max-width:780px;display:none;animation:fadeSlideIn .5s ease}
+.screen.active{display:block}
+@keyframes fadeSlideIn{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+.start-badge{
+  display:inline-flex;align-items:center;gap:8px;padding:6px 16px;
+  background:var(--accent-dim);border:1px solid rgba(232,168,56,.25);
+  border-radius:999px;font-size:13px;color:var(--accent);font-weight:500;margin-bottom:24px;
+}
+.start-title{font-size:clamp(32px,6vw,52px);font-weight:900;line-height:1.1;margin-bottom:16px;letter-spacing:-1px}
+.start-title .highlight{
+  background:linear-gradient(135deg,var(--accent),#F59E0B,#FBBF24);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.start-desc{color:var(--text-secondary);font-size:16px;line-height:1.7;margin-bottom:32px;max-width:560px}
+.info-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:36px}
+.info-card{
+  background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+  padding:18px 16px;text-align:center;
+}
+.info-card i{font-size:20px;color:var(--accent);margin-bottom:8px;display:block}
+.info-card .val{font-size:22px;font-weight:800;color:var(--text)}
+.info-card .lbl{font-size:12px;color:var(--muted);margin-top:2px}
+.btn-start{
+  display:inline-flex;align-items:center;gap:10px;
+  padding:16px 40px;background:var(--accent);color:#09090B;
+  font-family:inherit;font-size:16px;font-weight:700;border:none;
+  border-radius:999px;cursor:pointer;transition:all .25s;
+  box-shadow:0 0 30px var(--accent-glow);
+}
+.btn-start:hover{transform:translateY(-2px) scale(1.03);box-shadow:0 0 50px var(--accent-glow)}
+.btn-start:active{transform:scale(.97)}
+.quiz-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px}
+.timer-box{
+  display:flex;align-items:center;gap:10px;
+  background:var(--card);border:1px solid var(--border);border-radius:999px;
+  padding:8px 18px;font-family:'JetBrains Mono',monospace;font-size:18px;font-weight:500;
+  transition:border-color .3s,color .3s;
+}
+.timer-box.warning{border-color:var(--incorrect);color:var(--incorrect);animation:pulse 1s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.6}}
+.timer-box i{font-size:16px}
+.progress-info{font-size:14px;color:var(--text-secondary);font-weight:500}
+.progress-info span{color:var(--accent);font-weight:700}
+.progress-bar-wrap{width:100%;height:6px;background:var(--border);border-radius:999px;margin-bottom:24px;overflow:hidden}
+.progress-bar-fill{height:100%;background:linear-gradient(90deg,var(--accent),#FBBF24);border-radius:999px;transition:width .4s ease;width:0%}
+.question-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:28px 28px 24px;margin-bottom:20px}
+.question-label{font-size:12px;font-weight:600;color:var(--accent);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:12px}
+.question-text{font-size:17px;line-height:1.75;color:var(--text);font-weight:400}
+.question-text p{margin-bottom:8px}
+.options-list{display:flex;flex-direction:column;gap:10px;margin-bottom:20px}
+.option-btn{
+  display:flex;align-items:flex-start;gap:14px;width:100%;
+  background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+  padding:16px 18px;cursor:pointer;transition:all .2s;
+  font-family:inherit;font-size:15px;color:var(--text);text-align:left;line-height:1.6;
+}
+.option-btn:hover:not(.disabled){background:var(--card-hover);border-color:var(--muted)}
+.option-btn .opt-letter{
+  flex-shrink:0;width:32px;height:32px;border-radius:8px;
+  background:var(--accent-dim);border:1px solid rgba(232,168,56,.2);
+  display:flex;align-items:center;justify-content:center;
+  font-weight:700;font-size:14px;color:var(--accent);transition:all .25s;
+}
+.option-btn:hover:not(.disabled) .opt-letter{background:var(--accent);color:#09090B}
+.option-btn.correct{background:var(--correct-dim);border-color:var(--correct);cursor:default}
+.option-btn.correct .opt-letter{background:var(--correct);color:#fff;border-color:var(--correct)}
+.option-btn.wrong{background:var(--incorrect-dim);border-color:var(--incorrect);cursor:default}
+.option-btn.wrong .opt-letter{background:var(--incorrect);color:#fff;border-color:var(--incorrect)}
+.option-btn.disabled{cursor:default;opacity:.55}
+.option-btn.disabled.correct,.option-btn.disabled.wrong{opacity:1}
+.explanation-box{
+  background:rgba(232,168,56,.06);border:1px solid rgba(232,168,56,.18);
+  border-radius:var(--radius);padding:20px 22px;margin-bottom:24px;
+  display:none;animation:fadeSlideIn .35s ease;
+}
+.explanation-box.show{display:block}
+.explanation-box .exp-title{font-size:13px;font-weight:700;color:var(--accent);margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.explanation-box .exp-text{font-size:14px;line-height:1.7;color:var(--text-secondary)}
+.quiz-nav{display:flex;justify-content:flex-end}
+.btn-next{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:12px 28px;background:var(--accent);color:#09090B;
+  font-family:inherit;font-size:14px;font-weight:700;border:none;
+  border-radius:999px;cursor:pointer;transition:all .2s;
+}
+.btn-next:hover{transform:translateY(-1px);box-shadow:0 4px 20px var(--accent-glow)}
+.btn-next:disabled{opacity:.4;cursor:default;transform:none;box-shadow:none}
+.question-map{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:20px;justify-content:center}
+.qmap-dot{
+  width:30px;height:30px;border-radius:6px;
+  background:var(--card);border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;
+  font-size:11px;font-weight:600;color:var(--muted);cursor:default;transition:all .2s;
+}
+.qmap-dot.current{border-color:var(--accent);color:var(--accent);background:var(--accent-dim)}
+.qmap-dot.answered-correct{background:var(--correct-dim);border-color:var(--correct);color:var(--correct)}
+.qmap-dot.answered-wrong{background:var(--incorrect-dim);border-color:var(--incorrect);color:var(--incorrect)}
+.result-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:40px 36px;text-align:center;margin-bottom:28px}
+.result-icon{font-size:56px;margin-bottom:16px}
+.result-score{
+  font-size:72px;font-weight:900;line-height:1;margin-bottom:4px;
+  background:linear-gradient(135deg,var(--accent),#FBBF24);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.result-label{font-size:15px;color:var(--text-secondary);margin-bottom:24px}
+.result-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:32px}
+.stat-item{background:rgba(255,255,255,.03);border-radius:10px;padding:16px 12px}
+.stat-item .stat-val{font-size:24px;font-weight:800}
+.stat-item .stat-lbl{font-size:12px;color:var(--muted);margin-top:2px}
+.stat-item.correct-stat .stat-val{color:var(--correct)}
+.stat-item.wrong-stat .stat-val{color:var(--incorrect)}
+.stat-item.time-stat .stat-val{color:var(--accent)}
+.btn-restart{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:14px 36px;background:transparent;color:var(--accent);
+  font-family:inherit;font-size:15px;font-weight:700;
+  border:2px solid var(--accent);border-radius:999px;cursor:pointer;transition:all .25s;
+}
+.btn-restart:hover{background:var(--accent);color:#09090B}
+.toast{
+  position:fixed;top:24px;right:24px;z-index:999;
+  padding:14px 22px;border-radius:var(--radius);font-size:14px;font-weight:600;
+  display:flex;align-items:center;gap:10px;
+  transform:translateX(120%);transition:transform .35s ease;
+  box-shadow:0 8px 30px rgba(0,0,0,.4);
+}
+.toast.show{transform:translateX(0)}
+.toast.toast-correct{background:#065F46;color:#A7F3D0;border:1px solid var(--correct)}
+.toast.toast-wrong{background:#7F1D1D;color:#FCA5A5;border:1px solid var(--incorrect)}
+.toast.toast-warn{background:#78350F;color:#FDE68A;border:1px solid var(--accent)}
+.modal-overlay{
+  position:fixed;inset:0;z-index:900;background:rgba(0,0,0,.7);
+  display:none;align-items:center;justify-content:center;padding:20px;
+  backdrop-filter:blur(4px);
+}
+.modal-overlay.show{display:flex}
+.modal-box{
+  background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+  padding:36px;max-width:420px;width:100%;text-align:center;animation:fadeSlideIn .4s ease;
+}
+.modal-box h3{font-size:22px;font-weight:800;margin-bottom:8px}
+.modal-box p{color:var(--text-secondary);font-size:14px;margin-bottom:24px;line-height:1.6}
+.modal-box .btn-next{margin:0 auto}
+.confetti-canvas{position:fixed;inset:0;z-index:800;pointer-events:none}
+@media(max-width:640px){
+  .info-grid{gap:8px}.info-card{padding:12px 8px}.info-card .val{font-size:18px}
+  .question-card{padding:20px 16px 18px}.option-btn{padding:12px 14px;font-size:14px}
+  .result-card{padding:28px 20px}.result-score{font-size:56px}.result-stats{gap:8px}
+}
+@media(prefers-reduced-motion:reduce){
+  .bg-blob{animation:none}*{transition-duration:0s !important;animation-duration:0s !important}
+}
+</style>
+</head>
+<body>
+<div class="bg-layer"><div class="bg-blob"></div><div class="bg-blob"></div><div class="bg-blob"></div></div>
+<div class="grid-overlay"></div>
+<div id="toast" class="toast" role="alert" aria-live="polite"></div>
+<div id="timeUpModal" class="modal-overlay" role="dialog" aria-modal="true">
+  <div class="modal-box">
+    <h3><i class="fas fa-hourglass-end" style="color:var(--incorrect);margin-right:6px"></i> Waktu Habis</h3>
+    <p>Waktu 60 menit telah berakhir. Jawaban yang sudah dipilih akan otomatis dikumpulkan.</p>
+    <button class="btn-next" onclick="finishQuiz()"><i class="fas fa-chart-bar"></i> Lihat Hasil</button>
+  </div>
+</div>
+<canvas id="confettiCanvas" class="confetti-canvas"></canvas>
+<div id="app">
+  <div id="startScreen" class="screen active">
+    <div class="start-badge"><i class="fas fa-graduation-cap"></i> Kurikulum Merdeka &bull; Kelas 10–12</div>
+    <h1 class="start-title">Latihan Soal<br><span class="highlight">Bahasa Indonesia</span></h1>
+    <p class="start-desc">Uji pemahamanmu dengan 50 soal acak yang mencakup materi dari kelas 10 hingga 12. Setiap soal dilengkapi pembahasan untuk membantumu belajar.</p>
+    <div class="info-grid">
+      <div class="info-card"><i class="fas fa-list-ol"></i><div class="val">50</div><div class="lbl">Soal Acak</div></div>
+      <div class="info-card"><i class="fas fa-clock"></i><div class="val">60</div><div class="lbl">Menit</div></div>
+      <div class="info-card"><i class="fas fa-book-open"></i><div class="val">5</div><div class="lbl">Pilihan Ganda</div></div>
+    </div>
+    <button class="btn-start" onclick="startQuiz()" aria-label="Mulai latihan soal"><i class="fas fa-play"></i> Mulai Latihan</button>
+  </div>
+  <div id="quizScreen" class="screen">
+    <div class="quiz-header">
+      <div class="timer-box" id="timerBox" aria-label="Sisa waktu"><i class="fas fa-clock"></i><span id="timerDisplay">60:00</span></div>
+      <div class="progress-info">Soal <span id="currentNum">1</span> / <span>50</span></div>
+    </div>
+    <div class="progress-bar-wrap"><div class="progress-bar-fill" id="progressBar"></div></div>
+    <div class="question-map" id="questionMap" aria-label="Peta soal"></div>
+    <div class="question-card" id="questionCard">
+      <div class="question-label" id="questionLabel">SOAL 1</div>
+      <div class="question-text" id="questionText"></div>
+    </div>
+    <div class="options-list" id="optionsList" role="radiogroup" aria-label="Pilihan jawaban"></div>
+    <div class="explanation-box" id="explanationBox">
+      <div class="exp-title"><i class="fas fa-lightbulb"></i> Pembahasan</div>
+      <div class="exp-text" id="explanationText"></div>
+    </div>
+    <div class="quiz-nav"><button class="btn-next" id="btnNext" disabled onclick="nextQuestion()" aria-label="Soal selanjutnya">Selanjutnya <i class="fas fa-arrow-right"></i></button></div>
+  </div>
+  <div id="resultScreen" class="screen">
+    <div class="result-card">
+      <div class="result-icon" id="resultIcon"></div>
+      <div class="result-score" id="resultScore">0</div>
+      <div class="result-label" id="resultLabel">dari 50 soal benar</div>
+      <div class="result-stats">
+        <div class="stat-item correct-stat"><div class="stat-val" id="statCorrect">0</div><div class="stat-lbl">Benar</div></div>
+        <div class="stat-item wrong-stat"><div class="stat-val" id="statWrong">0</div><div class="stat-lbl">Salah</div></div>
+        <div class="stat-item time-stat"><div class="stat-val" id="statTime">00:00</div><div class="stat-lbl">Waktu</div></div>
+      </div>
+      <button class="btn-restart" onclick="restartQuiz()" aria-label="Ulangi latihan"><i class="fas fa-redo"></i> Ulangi Latihan</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ==========================================
+// DATABASE 50 SOAL BAHASA INDONESIA
+// Kurikulum Merdeka Kelas 10-12
+// ==========================================
+const ALL_QUESTIONS = [
+  {
+    q:`Cermati paragraf berikut dengan saksama!<br><br>Mengonsumsi apel memang praktis karena tak perlu memotong atau mengolahnya menjadi jus. Walau kandungan serat dalam apel juga terdapat pada kulitnya, apel direkomendasikan untuk dikonsumsi tanpa kulitnya. "Saya tidak menganjurkan orang makan apel dengan kulitnya, kecuali apel organik," kata Guru Besar Fakultas Ekologi Manusia (FEMA) Institut Pertanian Bogor (IPB), Prof. Ahmad Sulaeman, dalam acara "Jelajah Gizi 2017" di Malang, Jawa Timur, Jumat (13/10/2017). Ia menjelaskan, dalam kulit apel terkandung lilin yang berguna agar apel tetap terlihat segar dan tidak mudah busuk dalam proses pengiriman. Selain itu, kulit apel juga mengandung residu pestisida.<br><br>Isi paragraf tersebut menyatakan bahwa &hellip;.`,
+    opts:["Sebelum dikonsumsi, kulit apel sebaiknya dikupas terlebih dahulu.","Apel merupakan buah yang praktis untuk dikonsumsi karena tak perlu dipotong atau diolah.","Apel organik lebih sehat daripada apel nonorganik karena kulitnya bisa dimakan.","Kandungan serat dalam apel terletak pada kulitnya yang terlihat segar.","Kulit apel mengandung lilin agar apel tetap terlihat segar dan tidak mudah busuk."],
+    ans:0,
+    exp:`Paragraf menyatakan bahwa apel direkomendasikan dikonsumsi tanpa kulit karena kulit mengandung lilin dan residu pestisida. Pernyataan "Sebelum dikonsumsi, kulit apel sebaiknya dikupas terlebih dahulu" merupakan simpulan utama yang tepat. Pilihan E hanya mengulang sebagian informasi pendukung, bukan isi utama paragraf.`
+  },
+  {
+    q:`Cermati paragraf berikut dengan saksama!<br><br>Tahun 1970, Khmer merah berhasil menguasai daerah yang luas di perdesaan. Di tahun ini pula terjadi peristiwa penting dan dianggap sebagai permulaan perang saudara di Kamboja. Lon Nol, yang tidak lain adalah seorang perdana menteri melakukan kudeta terhadap kekuasaan Sihanouk yang kala itu sedang berada di luar negeri. Kudeta tersebut benar-benar membuat suhu politik Kamboja memanas. Lon Nol mendapat dukungan Amerika bertekad untuk lebih tegas terhadap komunis Kamboja dan Vietnam.<br><br>Makna istilah <em>kudeta</em> pada paragraf di atas adalah ...`,
+    opts:["Pemilihan pemimpin yang baru","Perebutan kekuasaan dengan paksa","Pengunduran diri atas inisiatif pribadi","Penggantian pemimpin melalui pemilihan","Pemberhentian pemimpin secara mendadak"],
+    ans:1,
+    exp:`Kudeta adalah peristiwa merebut kekuasaan pemerintahan secara paksa dan tidak konstitusional. Dalam konteks paragraf, Lon Nol melakukan kudeta artinya ia merebut kekuasaan Sihanouk dengan paksa saat Sihanouk berada di luar negeri.`
+  },
+  {
+    q:`Cermati paragraf berikut!<br><br>Bahasa pengantar ialah bahasa yang dipergunakan dalam perundingan atau diskusi yang dapat dipahami oleh semua peserta. Bahasa tersebut juga digunakan oleh guru atau penceramah yang dapat dipahami oleh para murid atau mereka yang mengikuti ceramah itu. Dengan demikian, bahasa pengantar adalah bahasa yang dianggap dapat mengantarkan pelajaran kepada para pelajar. Oleh karena itu, bahasa pengantar itu harus dikuasai bukan saja oleh sang pengajar, melainkan juga oleh mereka yang belajar.<br><br>Ide pokok paragraf tersebut adalah ....`,
+    opts:["penggunaan bahasa pengantar","pemahaman bahasa pengantar","pelajaran bahasa pengantar","penguasaan bahasa pengantar","belajar bahasa pengantar"],
+    ans:3,
+    exp:`Ide pokok adalah gagasan utama yang menjadi landasan pengembangan paragraf. Kalimat terakhir "bahasa pengantar itu harus dikuasai bukan saja oleh sang pengajar, melainkan juga oleh mereka yang belajar" merupakan kalimat utama yang menjelaskan inti paragraf, yaitu penguasaan bahasa pengantar.`
+  },
+  {
+    q:`Cermati kutipan novel berikut!<br><br>Tuan Asisten Wedono yang baru saja bertemu dengan Tuan Administratur bertanya pada Lurah, apa sesungguhnya keperluannya.<br>"O, Tuanku, ini orang dari desa saya. Ia seorang petani yang hanya memiliki seekor kerbau. Tetapi, tiba-tiba kerbau itu tadi malam dicuri orang!"<br>"O, jadi kecurian! Baik, silakan kalian menunggu dahulu sebab saya akan sarapan lebih dulu..."<br>Begitulah jawaban Tuan Asisten Wedono. Ia sangat tergopoh-gopoh dan sangat cepat ketika mengurus perkara Tuan Administratur, tetapi ia memandang kecil masalah Soeket. Bahkan, ia disuruh menunggu terlebih dahulu. Perbuatan semacam ini memang tidak mengherankan sebab seorang Administratur kelas sosialnya sama dengan pembesar seperti Asisten Wedono.<br><br>Isi kutipan novel tersebut adalah &hellip;.`,
+    opts:["Seseorang yang mengantar orang lain melaporkan peristiwa pencurian.","Seseorang yang merasa kasihan kepada rakyatnya karena kerbaunya dicuri.","Seseorang yang terlalu sibuk untuk mengurus kepentingan-kepentingan kecil.","Seseorang yang diperlakukan tidak adil hanya karena perbedaan status sosial.","Seseorang yang memandang masalah pencurian kerbau sebagai masalah kecil."],
+    ans:3,
+    exp:`Kutipan menunjukkan ketidakadilan dalam perlakuan: Asisten Wedono buru-buru menangani perkara Tuan Administratur (sesama kelas sosial atas), tetapi menyuruh petani menunggu. Kalimat terakhir menegaskan bahwa perilaku ini terjadi karena perbedaan kelas sosial.`
+  },
+  {
+    q:`Cermati paragraf berikut!<br><br>Usaha sungguh-sungguh penanggulangan banjir terus dilakukan oleh Pemprov DKI beserta Kementerian Pekerjaan Umum. Akan tetapi, program tersebut belum sepenuhnya menjamin ibukota negara dan daerah sekitarnya bebas banjir pada musim hujan mendatang. Proyek penanggulangan banjir Jakarta, seperti pengerukan Kali Pesanggrahan, Angke, dan Sunter, baru berjalan sebagian. Kendala utamanya adalah pembebasan lahan. Dikhawatirkan pengerukan sungai ini akan melambat mengingat pengerukan sudah hampir masuk ke lahan yang harus dibebaskan. Jika pembebasan lahan bermasalah, banjir yang biasa melanda sebagian wilayah Jakarta akan berpotensi terulang kembali.<br><br>Kalimat simpulan yang tepat untuk paragraf tersebut adalah &hellip;`,
+    opts:["Pengerukan kali-kali di Jakarta harus diselesaikan.","Jakarta berpotensi terjadi banjir besar.","Pemprov DKI dan Kementerian PU mengatasi banjir.","Jakarta belum terbebas dari masalah banjir.","Pemprov DKI perlu segera membebaskan lahan."],
+    ans:3,
+    exp:`Paragraf menjelaskan bahwa usaha penanggulangan banjir belum menjamin Jakarta bebas banjir karena kendala pembebasan lahan. Simpulan paling tepat yang merangkum seluruh isi paragraf adalah "Jakarta belum terbebas dari masalah banjir."`
+  },
+  {
+    q:`Cermati kutipan cerpen berikut!<br><br>Di masa sepeninggal ayah, ibu mengurusiku seorang diri. Untuk mencukupi kebutuhan ekonomi, ibu berjualan sarapan pagi di depan rumah kami. Para [&hellip;] ibu kebanyakan para lelaki yang bekerja sebagai pelaut dan penjual ikan. Bila pagi hari, aku sering kali mendengar para lelaki tertawa-tawa di kedai ibu dengan maksud yang tidak kupahami. Sebagian lagi berbicara dengan intonasi tinggi bila mereka [&hellip;] dengan lawan bicaranya.<br><br>Kata yang tepat untuk melengkapi bagian yang rumpang adalah&hellip;.`,
+    opts:["Pelanggan, berkomunikasi","Kustomer, berbicara","Pembeli, berkomunikasi","Teman, berkomunikasi","Tetangga, berbicara"],
+    ans:0,
+    exp:`Konteks kalimat menunjukkan orang-orang yang datang ke kedai ibu untuk membeli sarapan pagi. Kata "pelanggan" paling tepat karena merujuk pada orang yang membeli barang/jasa. "Berkomunikasi" lebih formal dan tepat untuk menggambarkan interaksi antarlawan bicara.`
+  },
+  {
+    q:`Cermati paragraf berikut!<br><br>Baiklah kini aku berterus terang kepadamu, Is, bahwa kini aku bukan trainie lagi sebab sudah lari dari majikan karena aku tak mau menjadi sapi perahan. Sejak itu aku menjadi penduduk gelap karena pasporku dipegang majikan lama. Aku lalu bekerja di pabrik keramik milik Nagayama yang tak mempermasalahkan status kependudukanku. Kerjaku hanya menjaga api saat membakar keramik perangkat minum sake bikinan Nagayama yang kualitas dan keindahannya sangat terkenal di negeri perantauanku.<br><br>Paragraf di atas termasuk jenis karangan ....`,
+    opts:["Argumentasi","Deskripsi","Narasi","Eksposisi","Persuasi"],
+    ans:2,
+    exp:`Narasi adalah karangan yang menceritakan suatu peristiwa atau kejadian secara berurutan. Paragraf ini menceritakan pengalaman tokoh "aku" yang melarikan diri dari majikan, menjadi penduduk gelap, lalu bekerja di pabrik keramik. Terdapat alur peristiwa yang menunjukkan ciri narasi.`
+  },
+  {
+    q:`Cermati paragraf berikut!<br><br>1) Sebenarnya, fruktosa yang terkandung dalam buah sudah tergolong karbohidrat sederhana. 2) Lalu apakah karena sudah berbentuk sederhana maka buah lebih cepat dicerna dibanding makanan lain? 3) Belum tentu, karena masih ada komponen lain dalam buah yaitu serat, yang dapat memperlambat proses pencernaan. 4) Berbeda lagi dengan sayuran. 5) Sayuran memiliki kandungan gizi atau nutrisi yang lebih beraneka ragam jika dibandingkan dengan buah, karena terdapat karbohidrat, protein, dan juga lemak pada sayuran yang Anda makan.<br><br>Kalimat yang di dalamnya terdapat kata bersinonim terdapat pada nomor&hellip;.`,
+    opts:["1) dan 2)","1) dan 5)","2) dan 3)","3) dan 4)","4) dan 5)"],
+    ans:1,
+    exp:`Pada kalimat (1) terdapat kata "tergolong" dan pada kalimat (5) terdapat kata "terdapat" yang bersinonim. Selain itu, kalimat (5) memuat kata "gizi" dan "nutrisi" yang juga bersinonim (berarti sama: zat yang terkandung dalam makanan).`
+  },
+  {
+    q:`Cermati paragraf berikut!<br><br>Ketoprak adalah drama rakyat tradisional Jawa Tengah. Penciptanya adalah Kanjeng Raden Tumenggung Wreksodiningrat pada tahun 1898. Hiburan ini semula berupa tari dan nyanyian yang diiringi lesung sehingga disebut ketoprak lesung. Dalam perkembangannya, ketoprak berubah menjadi drama tradisional dengan dialog dan akting. Musik pengiringnya pun menjadi lebih lengkap, yaitu dengan gamelan. Para pemain ketoprak mengenakan kostum adat Jawa dengan dialog bahasa Jawa. Kini, sering kita jumpai ketoprak yang sudah menggunakan bahasa Indonesia.<br><br>Pertanyaan yang jawabannya terdapat dalam paragraf di atas adalah&hellip;.`,
+    opts:["Mengapa sekarang masyarakat tidak menyukai ketoprak?","Mengapa K.R.T. Wreksodiningrat menciptakan ketoprak?","Bagaimana para pemain ketoprak latihan sebelum pentas?","Bahasa apa yang digunakan dalam ketoprak?","Kapan ketoprak dipentaskan?"],
+    ans:3,
+    exp:`Paragraf secara eksplisit menyebutkan "Para pemain ketoprak mengenakan kostum adat Jawa dengan dialog bahasa Jawa. Kini, sering kita jumpai ketoprak yang sudah menggunakan bahasa Indonesia." Jadi, pertanyaan tentang bahasa yang digunakan dalam ketoprak dapat dijawab dari paragraf tersebut.`
+  },
+  {
+    q:`Cermati kalimat berikut!<br><br>Adapun di dalam karya tulis ini penulis akan bahs alternatif sumber energi yang mana lebih efektif dan efisien.<br><br>Perbaikan kalimat tersebut agar efektif adalah &hellip;`,
+    opts:["Dalam karya tulis ini penulis membahas alternatif sumber energi yang efektif dan efisien.","Di dalam karya tulis ini akan membahas alternatif sumber energi yang lebih efektif dan efisien.","Adapun karya tulis ini akan membahas alternatif sumber energi yang lebih efektif dan efisien.","Adapun karya tulis ini penulis akan dibahas sumber energi alternatif yang lebih efektif dan efisien.","Dalam karya tulis ini akan dibahasnya sumber energi alternatif yang tergolong efektif dan efisien."],
+    ans:0,
+    exp:`Kalimat tidak efektif karena: (1) kata "Adapun" dan "di dalam" redundan, (2) "akan bahas" terlalu informal, (3) "yang mana lebih" tidak perlu. Pilihan A sudah memperbaiki menjadi kalimat efektif: subjek jelas "penulis", predikat "membahas", objek jelas tanpa kata mubazir.`
+  },
+  {
+    q:`Cermatilah kutipan teks berikut!<br><br><strong>Teks 1</strong> — Gaya belajar anak merupakan cara anak dalam menerima, memproses, memahami, dan menyimpan informasi yang diterima dalam belajar di sekolah. Setiap anak memiliki gaya belajar yang berbeda. Secara umum ada 3 macam gaya belajar, yaitu visual/melihat, auditory/mendengar, dan kinestetik/gerakan.<br><br><strong>Teks 2</strong> — Sekolah adalah salah satu sarana untuk membantu anak tumbuh optimal. Untuk itu orang tua harus selektif memilih sekolah. Orangtua perlu melakukan observasi sehingga dapat membandingkan beberapa sekolah sebelum memutuskan sekolah yang cocok untuk anak mereka.<br><br>Informasi yang terdapat pada kedua teks tersebut adalah &hellip;.`,
+    opts:["Kedua teks berisi informasi tentang pembelajaran di sekolah dan kurikulum yang digunakan.","Kedua teks membicarakan kriteria sekolah yang baik dan cara belajar yang sesuai kebiasaan anak.","Teks 1 berisi informasi kepedulian pendidik, teks 2 berisi informasi sarana pembelajaran di sekolah.","Teks 1 berisi informasi tentang cara belajar anak, teks 2 berisi informasi tentang cara memilih sekolah bagi anak.","Teks 1 berisi sekolah berkarakter, teks 2 berisi proses penyimpanan informasi belajar."],
+    ans:3,
+    exp:`Teks 1 membahas tentang gaya belajar anak (visual, auditory, kinestetik). Teks 2 membahas tentang cara memilih sekolah yang tepat bagi anak. Pilihan D secara akurat merangkum isi masing-masing teks.`
+  },
+  {
+    q:`Cermati kutipan teks drama berikut!<br><br><strong>Deden:</strong> "Aku sering tidak mengerti mengapa kebersihan lingkungan sekolah selalu diserahkan kepada kita. Padahal, petugas kebersihan sekolah ada."<br><strong>Yurna:</strong> "Kalau menurutku kebersihan itu memang tanggung jawab kita. Bukankah yang mengotori sekolah ini kita juga? Jadi jangan lepas tangan."<br><strong>Deden:</strong> "Aku setuju dengan pendapatmu."<br><br>Makna <em>lepas tangan</em> pada kutipan teks drama tersebut adalah &hellip;.`,
+    opts:["tidak bersemangat","malas bekerja","sulit dinasihati","menyerah","tak bertanggung jawab"],
+    ans:4,
+    exp:`"Lepas tangan" dalam konteks ini berarti tidak mau ikut bertanggung jawab atas kebersihan. Yurna menegaskan bahwa kebersihan adalah tanggung jawab semua warga sekolah karena mereka juga yang mengotori, jangan "lepas tangan" artinya jangan melempar tanggung jawab.`
+  },
+  {
+    q:`Cermati kutipan novel berikut!<br><br>"Ingin makan apa, Las? Ayam goreng, rendang Padang, apa masakan Cina?" tanya Handarbeni setelah mobil meluncur di Jalan Cikini.<br>Lasi tetap membeku.<br>"Las, kamu ingin makan apa?"<br>"Anu. Terserah. Saya ikut saja."<br>&hellip;<br>"Ah, aku lupa. Setengah darahmu adalah Jepang. Sudah pernah menikmati sukiyaki atau tempura?"<br>"Apa itu?"<br>"Hidangan dari negeri ayahmu, Jepang."<br><br>Latar yang tergambar dalam kutipan novel tersebut adalah&hellip;.`,
+    opts:["Sebuah rumah makan","Jalan Cikini","Rumah makan Arya Duta","Rumah makan Jepang","Dalam mobil"],
+    ans:4,
+    exp:`Latar tempat ditunjukkan oleh kalimat "setelah mobil meluncur di Jalan Cikini" yang menunjukkan percakapan terjadi di dalam mobil yang sedang berjalan. Penyebutan Jalan Cikini dan Jepang hanya bagian dari dialog, bukan lokasi aktual percakapan.`
+  },
+  {
+    q:`Cermati kutipan novel berikut!<br><br>Kepala sekolahnya adalah seorang pejabat penting, Ibu Frischa namanya. Caranya ber-make up jelas memperlihatkan dirinya sedang bertempur mati-matian melawan usia dan tampak jelas pula, dalam pertempuran itu, beliau telah kalah. Ia seorang wanita keras yang terpelajar, progresif, ambisius, dan sering habis-habisan menghina sekolah kampung. Gerak-geriknya diatur sedemikian rupa sebagai penegasan kelas sosialnya. Di dekatnya siapa pun akan merasa terintimidasi.<br><em>(Laskar Pelangi, Andrea Hirata)</em><br><br>Amanat yang sesuai dengan isi kutipan tersebut adalah ...`,
+    opts:["Jadilah wanita yang terpelajar, tetapi tidak angkuh dan sombong.","Jangan angkuh dan sombong kalau menjadi ibu rumah tangga.","Bersikaplah keras kalau mau menjadi pemimpin yang disegani.","Bersikaplah rendah hati kalau mau menjadi pejabat tinggi.","Janganlah mengingkari kodrat sebagai seorang wanita."],
+    ans:3,
+    exp:`Kutipan menggambarkan Ibu Frischa yang sombong, angkuh, dan selalu menonjolkan status sosialnya hingga membuat orang lain terintimidasi. Amanat yang dapat diambil adalah agar pejabat atau orang berkedudukan tinggi tetap bersikap rendah hati.`
+  },
+  {
+    q:`Cermati paragraf rumpang berikut!<br><br>Penuaan merupakan bagian alami yang tidak dapat terpisahkan dari siklus kehidupan. [&hellip;] Salah satunya adalah munculnya keriput pada kulit yang merupakan tanda kulit kehilangan elastisitasnya. Menjaga kulit agar tidak keriput sebelum waktunya tidak hanya perihal bagaimana terlihat lebih muda, namun juga menjaga kulit agar tetap terawat.<br><br>Kalimat yang tepat untuk melengkapi paragraf rumpang tersebut adalah&hellip;.`,
+    opts:["Akan tetapi, Anda tentu tidak ingin mengalami penuaan lebih cepat dari yang seharusnya.","Meski demikian, ada enam kebiasaan yang perlu Anda perhatikan karena tanpa disadari justru malah berpotensi membuat kulit lebih cepat berkeriput.","Mengonsumsi makanan yang terlalu manis dapat membuat Anda terlihat lebih tua.","Namun, kebiasaan ini dapat menyebabkan keriput dan kulit menjadi kendur.","Ketimbang menarik kulit, arahkan wajah ke arah berbeda saat merias dan hindari menarik kulit."],
+    ans:1,
+    exp:`Kalimat B paling tepat karena menjadi kalimat penghubung yang menjembatani pernyataan umum tentang penuaan dengan penjelasan spesifik tentang keriput. Kata "keriput" pada kalimat setelah rumpang menjelaskan salah satu potensi dari kebiasaan-kebiasaan yang disebutkan.`
+  },
+  {
+    q:`Cermati paragraf berikut!<br><br>Proses belajar-mengajar akan berhasil [&hellip;] guru menyampaikan materi pembelajaran dengan bahasa yang komunikatif. Selain itu, penggunaan metode [&hellip;] penggunaan media pembelajaran secara tepat dapat pula menunjang keberhasilan. Dengan demikian, benarlah [&hellip;] guru harus merancang pembelajaran sebelum mengajar agar pembelajaran berlangsung efektif.<br><br>Kata penghubung yang tepat untuk melengkapi paragraf tersebut adalah ....`,
+    opts:["sehingga, tetapi, bahkan","jika, tetapi, bahkan","sehingga, atau, bahkan","jika, dan, bahwa","sehingga, dan, bahkan"],
+    ans:3,
+    exp:`Rumpang pertama: "jika" (syarat — berhasil JIKA guru menggunakan bahasa komunikatif). Rumpang kedua: "dan" (penambahan — metode DAN media). Rumpang ketiga: "bahwa" (pengantar kalimat tak langsung — benarlah BAHWA guru harus merancang). Kombinasi D menghasilkan makna paling logis.`
+  },
+  {
+    q:`Cermati paragraf berikut!<br><br>Selain buah mangga, jeruk, atau apel, saat ini kita sering melihat buah naga di tukang buah. Selain cocok menjadi campuran es buah, buah bersisik tebal berwarna merah menyala ini juga enak dimakan langsung. Di daerah tropis dan subtropis, seperti di Amerika Selatan dan Asia, buah naga berkembang dan tumbuh berlimpah. Sesuai namanya, kulit luar buah naga itu mirip kaktus, bersisik menyerupai kulit naga pada mitos.<br><br>Pernyataan yang sesuai dengan paragraf tersebut adalah ...`,
+    opts:["Di negara tropis seperti Indonesia, buah naga berkembang dan tumbuh berlimpah.","Buah mangga, jeruk, dan pisang tumbuh subur di negara subtropis seperti Indonesia.","Kulit buah naga mengandung banyak nutrisi dan sifat alami sehingga sangat baik bagi kulit.","Kulit buah naga yang menyerupai kulit naga hanyalah sebuah mitos yang berkembang di masyarakat.","Biji hitam buah naga dapat dimakan karena mengandung banyak nutrisi."],
+    ans:0,
+    exp:`Paragraf menyebutkan buah naga berkembang berlimpah di daerah tropis dan subtropis seperti Asia. Indonesia termasuk negara tropis di Asia, sehingga pernyataan A merupakan kesimpulan yang sesuai. Pilihan B menyebut "pisang" yang tidak ada dalam teks.`
+  },
+  {
+    q:`Cermati kutipan cerpen berikut!<br><br>Kali ini, untuk menggarap batik pesanan lelaki itu, ia memilih saat malam buta, di sebuah kamar berhias sarang laba-laba. Kamar penyimpan langut dan kemelut. [&hellip;] Ditemani kompor kecil bertindih wajan berisi cairan malam, perempuan itu menggores kain putih yang serupa kafan dan dihampar di pangkuan dengan cantingnya.<br><br>Kalimat bermajas yang tepat untuk melengkapi bagian rumpang tersebut adalah&hellip;.`,
+    opts:["Sebelumnya, hampir lima tahun pintu kamar itu dibiarkan terkatup serupa kebisuan mulut disumpal ujung selimut.","Di luar, jerit jangkrik beradu dengan desah gesekan daun pisang.","Sebagai pembatik yang biasa menerima pesanan khusus, bagi perempuan itu corak dan motif batik buatannya merupakan kesatuan rasa dan jiwa pemesan.","Terlebih dahulu, ia bertanya, kain batiknya untuk siapa? Akan dikenakan sendiri?","Dalam rangka apa? Kado pernikahan? Ulang tahun? Kenaikan pangkat?"],
+    ans:0,
+    exp:`Kalimat A mengandung majas personifikasi/metafora: "pintu kamar terkatup serupa kebisuan mulut disumpal ujung selimut" — pintu dikiaskan sebagai mulut yang dibungkam. Ini selaras dengan gaya bahasa kritis yang juga terlihat pada kalimat lain seperti "kamar berhias sarang laba-laba".`
+  },
+  {
+    q:`Cermati kutipan novel berikut!<br><br>Ayahku duduk di sampingku, memeluk pundakku dengan kedua lengannya dan tersenyum mengangguk-angguk pada setiap orang tua dan anak-anaknya yang duduk berderet-deret di bangku panjang lain di depan kami. Hari itu adalah hari yang sangat penting. [&hellip;]<br><br>Kalimat yang tepat untuk melengkapi bagian akhir kutipan novel tersebut adalah &hellip;.`,
+    opts:["Hari itu adalah hari ulang tahunku.","Hari itu adalah hari pertama masuk kerja.","Hari itu adalah hari pertama masuk SD.","Hari itu adalah hari pertama aku di bui.","Hari itu adalah hari pertama aku menikah."],
+    ans:2,
+    exp:`Konteks kutipan menunjukkan ayah duduk di samping anak, ada banyak orang tua dan anak-anak di bangku panjang, ayah memeluk pundak dengan penuh kebanggaan. Ini adalah gambaran khas hari pertama masuk sekolah dasar.`
+  },
+  {
+    q:`Cermati kalimat berikut!<br><br>Sebenarnya tim sepak bola Indonesia, lebih banyak memiliki peluang emas tetapi, karena penyelesaiannya kurang baik akhirnya, kalah melawan Jepang<br><br>Perbaikan penggunaan tanda baca pada kalimat tersebut yang benar adalah ...`,
+    opts:["Sebenarnya tim sepak bola Indonesia lebih banyak memiliki peluang emas tetapi, karena penyelesaiannya kurang baik, akhirnya kalah melawan Jepang.","Sebenarnya, tim sepak bola Indonesia, lebih banyak memiliki peluang emas tetapi, karena penyelesaiannya kurang baik, akhirnya kalah melawan Jepang.","Sebenarnya, tim sepak bola Indonesia lebih banyak memiliki peluang emas, tetapi karena penyelesaiannya kurang baik, akhirnya kalah melawan Jepang.","Sebenarnya tim sepak bola Indonesia lebih banyak memiliki peluang emas, tetapi karena penyelesaiannya kurang baik, akhirnya kalah melawan Jepang.","Sebenarnya, tim sepak bola Indonesia lebih banyak memiliki peluang emas, tetapi karena penyelesaiannya kurang baik, akhirnya, kalah melawan Jepang."],
+    ans:3,
+    exp:`Aturan tanda baca: (1) "Sebenarnya" di awal kalimat tidak perlu koma, (2) koma setelah subjek tidak diperlukan, (3) sebelum "tetapi" dipakai koma, (4) sebelum "karena" tidak perlu koma, (5) setelah "kurang baik" dipakai koma sebelum "akhirnya". Pilihan D menerapkan aturan ini dengan benar.`
+  },
+  {
+    q:`Cermati paragraf berikut!<br><br>Pesatnya perkembangan iptek telah menggugah keingintahuan masyarakat terhadap sains. Oleh karena itu, tidaklah mengherankan jika media massa terus [&hellip;] memenuhi kebutuhan pembacanya akan sajian-sajian iptek. Dengan intensitas dan visi yang berbeda-beda, setiap media akan [&hellip;] tulisan-tulisan iptek sesuai dengan selera pembacanya. Akan tetapi, dalam fungsi sebagai media massa, tentulah tulisan-tulisan tersebut [&hellip;] dengan bahasa dan gaya populer penulisan.<br><br>Kata berimbuhan yang tepat untuk melengkapi paragraf tersebut adalah ....`,
+    opts:["dicoba, mensajikan, tampilkan","menyoba, menyaji, penampilan","mencoba, menyajikan, ditampilkan","dicobakan, sajikan, menampilkan","mencobakan, disajikan, tampilan"],
+    ans:2,
+    exp:`Rumpang 1: "mencoba" (media mencoba memenuhi kebutuhan). Rumpang 2: "menyajikan" (subjek aktif "setiap media"). Rumpang 3: "ditampilkan" (tulisan ditampilkan secara pasif karena tulisan sebagai objek). Pilihan C menggunakan bentuk imbuhan dan konstruksi yang tepat.`
+  },
+  {
+    q:`Bacalah paragraf berikut dengan saksama!<br><br>Aktifitas penggalian sumber daya alam di Desa Timpik, Susukan sudah terjadi sejak lama. Para penambang tidak memahami resiko runtuh tanah. Mereka yakin bahwa area yang ditambang masih aman. Padahal, hujan akan turun sebulan lagi. Mereka tidak sadar akan perlunya tempat evakuasi yang layak. Oleh karena itu harus ada regulasi yang tepat.<br><br>Kata tidak baku dalam paragraf tersebut adalah ....`,
+    opts:["aktifitas, resiko","aktifitas, area","area, evakuasi","resiko, evakuasi","evakuasi, regulasi"],
+    ans:0,
+    exp:`Bentuk baku dari "aktifitas" adalah "aktivitas" (konsonan 'v'). Bentuk baku dari "resiko" adalah "risiko" (tanpa 'k' di tengah). Kata "area", "evakuasi", dan "regulasi" sudah merupakan bentuk baku sesuai KBBI.`
+  },
+  {
+    q:`Cermatilah petunjuk kerja berikut dengan saksama!<br><br>(1) Mengambil formulir (slip) penyetoran uang.<br>(2) Menyetorkan uang kepada teller serta menyerahkan buku tabungan.<br>(3) Mengisi formulir (slip) penyetoran uang.<br>(4) Menyerahkan formulir (slip) penyetoran uang.<br>(5) Menunggu giliran dipanggil oleh teller.<br>(6) Mengambil buku tabungan yang telah diisi oleh teller.<br><br>Urutan prosedur menabung uang di bank yang benar adalah ....`,
+    opts:["(1), (2), (3), (4), (5), (6)","(1), (2), (4), (3), (5), (6)","(1), (3), (4), (2), (5), (6)","(2), (1), (3), (4), (5), (6)","(5), (1), (3), (4), (2), (6)"],
+    ans:2,
+    exp:`Urutan logis menabung di bank: ambil formulir (1) → isi formulir (3) → serahkan formulir (4) → setorkan uang dan buku tabungan kepada teller (2) → tunggu giliran dipanggil (5) → ambil buku tabungan kembali (6).`
+  },
+  {
+    q:`Cermati kalimat-kalimat berikut!<br><br>(1) Masyarakat, dalam hal ini keluarga, merupakan penanggung jawab utama.<br>(2) Sedangkan peran pemerintah adalah memfasilitasi masyarakat agar mereka dapat mengoptimalkan tumbuh-kembang anak.<br>(3) Sebaliknya masyarakat juga perlu meningkatkan peran sertanya secara aktif dalam pelaksanaan, pembinaan, dan pelembagaan pembinaan anak-anak.<br>(4) Pembinaan anak-anak untuk mengantarkan mereka menjadi manusia seutuhnya merupakan tanggung jawab masyarakat bersama pemerintah.<br>(5) Upaya pemerintah untuk memfasilitasi masyarakat antara lain dengan membantu masyarakat mengontrol penyelenggaraan pendidikan.<br><br>Urutan kalimat-kalimat tersebut agar menjadi paragraf yang padu adalah &hellip;.`,
+    opts:["(4)-(1)-(2)-(5)-(3)","(5)-(4)-(3)-(1)-(2)","(1)-(2)-(5)-(4)-(3)","(4)-(5)-(3)-(1)-(2)","(5)-(3)-(4)-(2)-(1)"],
+    ans:0,
+    exp:`Kalimat (4) merupakan kalimat umum tentang tanggung jawab bersama. (1) menjelaskan tanggung jawab masyarakat. (2) menjelaskan peran pemerintah. (5) memberikan contoh upaya pemerintah. (3) menutup dengan peran masyarakat yang juga aktif. Urutan A menghasilkan alur pikiran yang logis dan kohesif.`
+  },
+  {
+    q:`Cermati kutipan paragraf berikut!<br><br>[&hellip;] Sekarang ini sering terjadi banjir hampir di seluruh wilayah Indonesia, sebagian besar penyebabnya karena kerusakan hutan. Pohon yang selama ini berfungsi untuk menghambat lajunya air hujan tidak berfungsi lagi. Hutan banyak ditebang tanpa kendali. Di samping itu ada pula kebakaran hutan, baik yang disengaja maupun tidak disengaja akibat ulah manusia.<br><br>Kalimat yang sesuai untuk melengkapi paragraf tersebut adalah &hellip;`,
+    opts:["Wilayah-wilayah yang terdapat kerusakan hutan, masih dilakukan penanaman pohon kembali.","Pemanfaatan hutan tanpa kendali akan menimbulkan bencana besar yang dapat merugikan kita semua.","Hasil hutan harus berdaya guna bagi masyarakat yang tinggal di sekitar hutan tersebut.","Hutan bermanfaat sebagai penyerap air hujan sehingga air tidak langsung mengalir ke daerah pemukiman penduduk.","Curah hujan yang cukup tinggi menyebabkan sungai-sungai tidak mampu menampungnya."],
+    ans:1,
+    exp:`Kalimat B berfungsi sebagai kalimat umum/topic sentence yang menyatakan gagatan utama: pemanfaatan hutan tanpa kendali menimbulkan bencana. Kalimat-kalimat berikutnya menjelaskan secara spesifik bagaimana kerusakan hutan menyebabkan banjir.`
+  },
+  {
+    q:`Perhatikan kerangka karya ilmiah berikut!<br><br><strong>Pikiran Utama:</strong> Pemanfaatan Gadget terhadap Pembelajaran di Sekolah<br><strong>Pikiran Penjelas:</strong><br>(1) Gadget dapat membuat anak-anak menjadi kecanduan<br>(2) Dampak positif dan negatif penggunaan gadget dalam pembelajaran<br>(3) Kendala penggunaan gadget dalam pembelajaran di sekolah<br>(4) Tanggapan masyarakat sekitar terhadap penggunaan gadget<br>(5) Peran guru sebagai pengendali penggunaan gadget di sekolah<br><br>Pikiran penjelas yang tidak sesuai dengan pikiran utama adalah ....`,
+    opts:["(1) dan (2)","(2) dan (3)","(2) dan (4)","(4) dan (5)","(3) dan (5)"],
+    ans:2,
+    exp:`Pikiran utama spesifik tentang "Pemanfaatan Gadget terhadap Pembelajaran di Sekolah". Nomor (2) masih terlalu umum (tidak menyebut "di sekolah"). Nomor (4) "Tanggapan masyarakat sekitar" tidak relevan karena fokusnya bukan pada konteks pembelajaran di sekolah.`
+  },
+  {
+    q:`Perhatikan kutipan novel berikut!<br><br>(1) Hingga belasan tahun usia pernikahan kami, aku tidak kunjung hamil. (2) Kecemasan itu mulai timbul. (3) Ah, sederhana sekali kenapa kecemasan itu datang. (4) Buat apa bekerja siang-malam jika tidak akan ada yang mewarisi seluruh kekayaan ini. (5) Garis keturunan keluarga akan terputus. (6) Kenyataan itu membuatnya cemas; begitu juga dengan aku, lebih cemas lagi. (7) Dia berusaha menenangkanku siang-malam. (8) Ah, di luar segala tabiat buruknya, suamiku amat mencintaiku, aku tahu itu.<br><br>Bukti watak tokoh suami adalah penyayang ditunjukkan kalimat nomor ....`,
+    opts:["(1) dan (3)","(2) dan (4)","(5) dan (7)","(6) dan (8)","(7) dan (8)"],
+    ans:4,
+    exp:`Kalimat (7) "Dia berusaha menenangkanku siang-malam" menunjukkan suami selalu ada untuk menenangkan istrinya. Kalimat (8) "suamiku amat mencintaiku" secara eksplisit menyatakan sifat penyayang. Keduanya bukti langsung watak penyayang.`
+  },
+  {
+    q:`Cermati paragraf berikut!<br><br>(1) Dewasa ini, pemakaian sumber minyak bumi yang sangat besar untuk berbagai keperluan telah menguras sumber-sumber minyak bumi dunia sehingga persediaan minyak bumi dunia semakin lama semakin berkurang. (2) Bila tidak ditemukan sumber energi lain sebagai sumber energi alternatif, dalam waktu yang tidak lama lagi dunia akan mengalami krisis energi.<br><br>Variasi kalimat nomor (2) yang tepat adalah &hellip;`,
+    opts:["Bila dalam waktu yang tidak lama lagi dunia mengalami krisis energi, tidak akan ditemukan sumber energi lain sebagai sumber energi alternatif.","Dalam waktu yang tidak lama lagi dunia akan mengalami krisis energi sehingga tidak ditemukan sumber energi lain sebagai sumber energi alternatif.","Bila dunia mengalami krisis energi, tidak ditemukan sumber energi lain sebagai sumber energi alternatif dalam waktu yang tidak lama lagi.","Dalam waktu yang tidak lama lagi dunia akan mengalami krisis energi bila tidak ditemukan sumber energi lain sebagai sumber energi alternatif.","Sumber energi lain sebagai sumber energi alternatif tidak ditemukan bila dalam waktu yang tidak lama lagi dunia mengalami krisis energi."],
+    ans:3,
+    exp:`Variasi harus mempertahankan makna asli: hubungan sebab-akibat (bila tidak ada sumber energi alternatif AKIBATNYA krisis energi). Pilihan D mempertahankan hubungan logis ini dengan menukar urutan tetapi makna tetap sama.`
+  },
+  {
+    q:`Perhatikan kutipan novel berikut!<br><br>Penggunaan bahasa Tere Liye sudah tidak diragukan lagi. Pilihan dan susunan katanya dapat menghanyutkan pembacanya kepada alur cerita. Ada banyak amanat yang terkandung di dalamnya, baik tersirat maupun tersurat. Sampul pada novel ini pun menarik minat pembaca pada saat pertama kali melihat. Sayangnya, cerita dalam novel ini berakhir sedih sehingga mungkin saja sebagian pembaca merasa kecewa dengan akhir ceritanya.<br><br>Kalimat yang berupa kekurangan dari novel dalam kutipan resensi di atas adalah ....`,
+    opts:["Penggunaan bahasa Tere Liye sudah tidak diragukan lagi.","Pilihan dan susunan katanya dapat menghanyutkan pembacanya kepada alur cerita.","Ada banyak amanat yang terkandung di dalamnya, baik tersirat maupun tersurat.","Sampul pada novel menarik minat pembaca pada saat pertama kali melihat.","Cerita dalam novel ini berakhir sedih sehingga mungkin saja sebagian pembaca merasa kecewa dengan akhir ceritanya."],
+    ans:4,
+    exp:`Dalam resensi, kalimat yang diawali "Sayangnya" menandakan kekurangan. Kalimat tentang ending yang sedih dan mengecewakan pembaca merupakan kekurangan novel menurut pengulas. Pilihan lain merupakan pujian/kelebihan.`
+  },
+  {
+    q:`Perhatikan paragraf berikut!<br><br>Persoalan hoaks seolah menjadi hantu bagi masyarakat Indonesia. Maraknya hoaks bisa jadi seiring hadirnya media sosial di masyarakat. Indonesia semestinya harus bisa mewujudkan mandiri digital seperti yang dilakukan China atau Rusia. Dengan cara ini, bangsa ini bisa mudah melakukan kontrol. Karena ke depan, dunia ini akan semakin diselimuti kehidupan digital. Nah, jika kita tidak bisa menjadi mandiri digital maka dikhawatirkan sumber daya yang ada di Indonesia hanya sebagai objek. Akibatnya, bangsa ini seperti terjajah dalam hal digital. Mandiri digital harus mampu diwujudkan bangsa ini, karena selama ini luar negeri hanya memahami Indonesia sebagai pasar.<br><br>Judul yang tepat untuk teks eksposisi di atas adalah ....`,
+    opts:["Mewujudkan Bangsa yang Mandiri Digital","Indonesia sebagai Pasar Digital Dunia","Persoalan Hoaks di Indonesia di Mata Dunia","Dinamika Media Sosial dalam Masyarakat","Media Sosial: Antara Indonesia, China, dan Rusia"],
+    ans:0,
+    exp:`Teks secara konsisten membahas pentingnya Indonesia mewujudkan kemandirian digital. Kalimat kunci: "Mandiri digital harus mampu diwujudkan bangsa ini." Judul "Mewujudkan Bangsa yang Mandiri Digital" paling tepat mencerminkan gagasan pokok.`
+  },
+  {
+    q:`Perhatikan paragraf berikut!<br><br>Polisi melakukan razia kepada pengendara sepeda motor. Setelah diketahui bukan memiliki SIM, polisi akan segera cepat menilang. Bagi pengendara yang memiliki SIM, polisi membiarkan mereka melanjutkan perjalanan. Polisi menahan KTP sebagai tanda bukti pelanggaran bagi pengendara yang tidak memiliki SIM.<br><br>Perbaikan kalimat tidak efektif yang terdapat dalam paragraf di atas adalah ....`,
+    opts:["Setelah diketahui bukan memiliki SIM, polisi segera menilang.","Setelah diketahui bukan memiliki SIM, polisi akan cepat menilang.","Setelah diketahui tidak memiliki SIM, polisi akan segera cepat menilang.","Setelah diketahui tidak memiliki SIM, polisi segera menilang mereka.","Setelah diketahui bukan pemilik SIM, polisi segera menilang."],
+    ans:3,
+    exp:`Kalimat asli memiliki tiga masalah: (1) "bukan memiliki" tidak tepat, seharusnya "tidak memiliki", (2) "akan segera cepat" redundan, (3) perlu objek yang jelas "menilang mereka". Pilihan D memperbaiki ketiga masalah tersebut.`
+  },
+  {
+    q:`Cermatilah penggunaan tanda baca pada penulisan alamat surat berikut!<br><br>Yth. Laila Indah Kusuma, M.Kes., MPH.<br>Direktur Umum Klinik Medika Sejahtera<br>Jalan Banaran No: 17<br>Kabupaten Semarang<br><br>Kesalahan penggunaan tanda baca pada penulisan alamat surat di atas adalah ....`,
+    opts:["M.Kes., dan No:","Yth. dan MPH.","No: dan MPH.","Yth. dan Kabupaten Semarang","M.Kes., dan MPH."],
+    ans:0,
+    exp:`Kesalahan: (1) "M.Kes.," — koma setelah gelar akademik pertama tidak diperlukan jika diikuti gelar lain, seharusnya "M.Kes. MPH." tanpa koma. (2) "No:" — penulisan singkatan nomor seharusnya "No." bukan titik dua.`
+  },
+  {
+    q:`Perhatikan data kutipan berikut!<br><br>Judul buku: <em>Metamor Proses</em><br>Nama pengarang: Fazar Firmansyah<br>Tahun terbit: 2017<br>Penerbit: Gramedia<br>Kota terbit: Jakarta<br>Jumlah halaman: 180<br>Halaman yang dikutip: 73<br><br>Penulisan catatan kaki yang tepat berdasarkan data di atas adalah ....`,
+    opts:["Firmansyah, Fazar, Metamor Proses, (Jakarta: Gramedia, 2017), hlm. 73.","Fazar Firmansyah, Metamor Proses, (Jakarta: Gramedia, 2017), hlm. 73.","Fazar Firmansyah, Metamor Proses, (Jakarta: Gramedia, 2017), hlm. 180.","Firmansyah, Fazar. 2017. Metamor Proses. Jakarta: Gramedia.","Firmansyah, Fazar, Metamor Proses, (Jakarta: Gramedia, 2017), hlm. 180."],
+    ans:0,
+    exp:`Format catatan kaki: Nama Belakang, Nama Depan, <em>Judul</em>, (Kota: Penerbit, Tahun), hlm. [halaman kutipan]. Pilihan A tepat. B salah karena nama depan di awal. C dan E salah karena menggunakan halaman total (180). D menggunakan format daftar pustaka.`
+  },
+  {
+    q:`Cermatilah paragraf berikut!<br><br>Panggil saja Pak Krisna. Meski dia hanya lulusan SMK, hasil karyanya diminati oleh banyak orang, bahkan hingga diekspor ke luar negeri. Meski hanya bermodalkan <em>izazah</em> SMK, ia mampu mengharumkan nama Indonesia ke mancanegara. Berkat <em>kreatifitas</em> yang dimiliki, ia sanggup <em>merubah</em> pohon asam menjadi berbagai peralatan yang sangat diminati.<br><br>Perbaikan kata-kata yang dicetak miring pada paragraf tersebut adalah ....`,
+    opts:["ijasah, kreatifitas, menggubah","ijasah, kreatipitas, penggubah","izasah, kreativitas, merubahkan","ijazah, kreativitas, perubah","ijazah, kreativitas, mengubah"],
+    ans:4,
+    exp:`Bentuk baku: "izazah" → "ijazah" (KBBI menulis dengan 'j'), "kreatifitas" → "kreativitas" (menggunakan 'v'), "merubah" → "mengubah" (bentuk baku kata kerja ini). Pilihan E memperbaiki ketiga kata dengan benar.`
+  },
+  {
+    q:`Perhatikan paragraf berikut!<br><br>Kesunyian bertahan menggantung diruangan selama beberapa saat dan kemudian berganti dengan riuh tepuk tangan membahana. Semua orang yang hadir dalam pertemuan di Universitas California itu pun spontan berdiri.<br><br>Kata yang penulisannya tidak sesuai dengan PUEBI dalam paragraf di atas adalah ....`,
+    opts:["diruangan","itu pun","di Universitas","dari sekian","sesudahnya"],
+    ans:0,
+    exp:`Menurut PUEBI, kata "di" sebagai preposisi harus ditulis terpisah jika diikuti kata benda. "Diruangan" seharusnya "di ruangan" (terpisah). Kata lain sudah sesuai PUEBI.`
+  },
+  {
+    q:`Perhatikan kutipan novel berikut!<br><br>Aku di sini. Duduk di bawah batang pohon bunga Sakura dengan mahkota bunganya yang berwarna putih. Terbayang wajahmu yang sekarang entah di mana. Angin musim semi berhembus. Membuat ranting-ranting pohon itu bergoyang. Hanya embusan pelan, tapi beberapa kelopak bunga Sakura terlepas dari rantingnya. Teringat musim semi terakhir yang kita rayakan bersama. Lulus dari Tokyo Institute of Technology yang menjadi impian kita sejak masih SMA.<br><br>Pernyataan yang menjelaskan bahwa latar dalam kutipan tersebut adalah di Jepang yaitu ....`,
+    opts:["Angin musim semi yang membuat ranting-ranting pohon itu bergoyang.","Adanya bunga Sakura, musim semi, dan Tokyo Institute of Technology.","Merayakan kelulusan SMA di bawah pohon Sakura.","Adanya musim semi saat merayakan lulus kuliah.","Mimpi seorang lulusan SMA untuk kuliah di Tokyo Institute of Technology."],
+    ans:1,
+    exp:`Latar Jepang diidentifikasi dari tiga penanda: (1) bunga Sakura yang khas Jepang, (2) musim semi yang merupakan musim di Jepang, dan (3) Tokyo Institute of Technology yang berada di Tokyo, Jepang. Ketiganya bersama-sama secara kuat menunjukkan latar di Jepang.`
+  },
+  {
+    q:`Perhatikan paragraf berikut!<br><br>Hadirnya [&hellip;] industri 4.0 yang bertumpu pada kecerdasan buatan, internet, robotik, dan mesin-mesin cerdas memerlukan tenaga kerja tangguh yang mampu beradaptasi dengan gelombang perubahan. Dunia pendidikan kita tidak bisa lagi hanya berfokus pada [&hellip;] peningkatan nilai ujian, namun lebih luas pada kesiapan menjawab kebutuhan SDM andal pada abad ini.<br><br>Istilah yang tepat untuk melengkapi rumpang kalimat di atas adalah ....`,
+    opts:["revolusi; paradigma","resolusi; prasangka","reformasi; parameter","revolusi; parameter","resolusi; paradigma"],
+    ans:0,
+    exp:`"Revolusi industri 4.0" adalah istilah resmi transformasi digital keempat. "Paradigma" berarti kerangka berpikir, sehingga "paradigma peningkatan nilai ujian" bermakna "kerangka berpikir yang hanya berfokus pada peningkatan nilai ujian". Keduanya paling tepat secara konteks.`
+  },
+  {
+    q:`Perhatikan paragraf berikut!<br><br>Di kepulauan Togean, Sulawesi Tengah, ironi itu terpampang nyata. Kepulauan itu memiliki pantai-pantai molek, laut yang bening dan tenang, serta ikan berwarna-warni yang menyelinap di antara terumbu karang indah. [&hellip;]. Sesuatu yang indah bagi para penikmat senja. Namun, di sana juga berlangsung perusakan alam yang kerap didukung para politikus.<br><br>Kalimat bermajas yang tepat untuk melengkapi paragraf di atas adalah ....`,
+    opts:["Menjelang senja, matahari menjadi bola merah yang ditelan laut jingga.","Batu karang tetap tegar meskipun ombak menerjang tiap hari.","Ombak berarakan menandakan kebahagiannya.","Pagi hari, burung-burung bernyanyi di sela-sela tiupan angin dari lembah.","Nyiur melambai, membawa kesegaran bagi para wisatawan pagi itu."],
+    ans:0,
+    exp:`Kalimat A mengandung majas personifikasi: "matahari menjadi bola merah yang ditelan laut jingga" — matahari dikiaskan sebagai bola yang "ditelan" oleh laut. Selaras dengan frasi berikutnya "Sesuatu yang indah bagi para penikmat senja".`
+  },
+  {
+    q:`Cermati penggalan cerpen berikut ini!<br><br>Ibu semakin jarang berada di rumah. Tinggal aku dan ayah yang mengurus sawah. Terkadang ibu baru pulang setelah beberapa hari. Tetapi kami tidak rindu lagi, apalagi dengan adiku yang terkecil. Kami sudah biasa. Setiap hari ibu pergi, dari rumah dibawanya segulungan goni-goni dan siangnya goni itu sudah penuh berisi beras yang dicegatnya dari orang kampung yang lewat. Besoknya barang tersebut dibawanya ke pasar dan jika tidak laku dibawanya ke luar kampung.<br><br>Isi tersirat dalam kutipan cerpen tersebut jika dikaitkan dengan kehidupan sehari-hari adalah ....`,
+    opts:["Pakaian dibeli dengan beras","Ibu rajin ke pasar dan ayah rajin ke sawah","Ibu berjualan dari kampung satu ke kampung yang lain","Keuletan seorang ibu dalam mencari nafkah untuk keluarganya","Dari pasar ibu membawa buntalan berisi berbagai pakaian atau barang lain"],
+    ans:3,
+    exp:`Isi tersirat adalah makna yang tidak langsung disebutkan. Teks menceritakan ibu yang menukar beras dengan pakaian lalu menjualnya. Makna tersirat yang dapat ditarik adalah keuletan ibu dalam mencari nafkah demi keluarga.`
+  },
+  {
+    q:`Bacalah paragraf berikut!<br><br>(1) Pada suatu sore di Kota Bandung, dari sebuah kamar yang dihuni lelaki keras kepala pecandu narkoba, sesenggukan tangis mengalun dan menghampiri pendengaran sang bunda di balik pintu. Nico, mahasiswa yang tengah terancam dikeluarkan (drop out) dari kampusnya itu, kemudian melakukan hal ajaib di luar dugaan orang tua yang telah putus asa terhadapnya: menyelesaikan skripsi dan menuntaskan rehabilitasi ketergantungan obat.<br>(2) Di tempat lain, seorang dokter gigi yang menunggu penerimaan Pegawai Negeri Sipil, tiba-tiba mengubah pikirannya. Ia tidak lagi mau tergantung pada pemerintah. Ia berusaha mandiri dan bekerja keras sehingga berhasil membangun mimpinya yaitu memiliki tempat praktik sendiri.<br><br>Kedua paragraf di atas menunjukkan hubungan ....`,
+    opts:["Pertentangan","Kronologis (pengurutan)","Perbandingan","Sebab-akibat","Penguatan (tambahan)"],
+    ans:4,
+    exp:`Kedua paragraf sama-sama menceritakan tokoh yang melakukan transformasi positif: Nico menyelesaikan skripsi dan rehabilitasi, dokter gigi membangun praktik sendiri. Paragraf kedua memperkuat tema yang sama, sehingga hubungannya adalah penguatan/tambahan.`
+  },
+  {
+    q:`Perhatikan kutipan paragraf di bawah ini!<br><br>(1) Gilbran merupakan salah satu siswa SMK jurusan Multimedia yang memiliki kemampuan editing di atas rata-rata siswa pada umumnya. (2) Kebetulan syarat untuk dinyatakan lulus dari SMK-nya adalah membuat animasi. (3) Hal itu, membuat Gilbran mendapatkan nilai nyaris sempurna dimana animasi karyanya merupakan yang terbaik dari seluruh karya siswa jurusan Multimedia.<br><br>Perbaikan kalimat nomor (3) pada paragraf di atas adalah ...`,
+    opts:["Hal itu, membuat Gilbran mendapat nilai nyaris sempurna dimana karyanya adalah yang terbaik.","Gilbran mendapat nilai bagus yang mana karyanya merupakan yang terbaik dari seluruh siswa jurusan multimedia.","Hal itu, membuat Gilbran mendapat nilai nyaris sempurna kerena animasinya merupakan yang terbaik dari seluruh karya siswa Multimedia.","Hal itu membuat Gilbran mendapatkan nilai nyaris sempurna karena animasinya merupakan yang terbaik dari seluruh karya siswa Multimedia pada angkatannya.","Gilbran mendapat nilai nyaris sempurna dimana karyanya merupakan yang paling bagus diantara banyak karya anak Multimedia."],
+    ans:3,
+    exp:`Kalimat asli memiliki kesalahan: koma setelah "Hal itu" tidak perlu, "dimana" seharusnya "karena", dan perlu penjelasan lebih jelas. Pilihan D memperbaiki semua masalah dan menambahkan "pada angkatannya" untuk memperjelas perbandingan.`
+  },
+  {
+    q:`Perhatikan kutipan puisi di bawah ini!<br><br>Aku melihat aroma angin<br>Membawa bau tanah kering<br>Penyebab kemarau panjang<br>Aku mencium bau tanah persawahan<br>Merekah karena tak terbasuh air<br><br>Majas pada larik kedua pada puisi di atas adalah ...`,
+    opts:["Metafora","Alegori","Personifikasi","Litotes","Hiperbola"],
+    ans:2,
+    exp:`Larik "Membawa bau tanah kering" merupakan majas personifikasi karena memberikan sifat manusia ("membawa") pada "aroma angin" yang merupakan benda tidak hidup. Angin seolah-olah memiliki tangan untuk "membawa" bau.`
+  },
+  {
+    q:`Cermatilah paragraf berikut!<br><br>Kemarin, seluruh siswa kelas XII menghadapi Latihan UNBK berbasis Android. Mereka mengerjakan soal dengan <em>saksama</em>. Salah satu soal yang keluar adalah kata baku. Beberapa contoh kata baku yang muncul antara lain rohaniawan, <em>metoda</em> dan sistematika. Setelah sesi tes berakhir nilai akan muncul di layar ponsel siswa.<br><br>Perbaikan kata-kata yang dicetak miring pada paragraf tersebut adalah ....`,
+    opts:["Saksama, rohaniawan, metode","Saksama, rohaniawan, metode","Seksama, rohani, metodelogi","Saksama, rohaniawan, metodelogi","Seksama, rohaniawan, metode"],
+    ans:4,
+    exp:`Bentuk baku: "saksama" → "seksama" (KBBI: seksama), "rohaniawan" sudah baku, "metoda" → "metode" (KBBI: metode). Pilihan E memperbaiki kata "saksama" menjadi "seksama" dan "metoda" menjadi "metode" sesuai KBBI.`
+  },
+  {
+    q:`Perhatikan paragraf berikut!<br><br>Pada saat yang sama terlihat masih ada gap yang terlampau jauh antara keinginan pemerintah pusat dan kemauan pemerintah daerah. Program pemda terkadang tidak sinkron dengan target pemerintah pusat. Pun dengan dana-dana transfer dari pusat ke daerah, yang sebetulnya jumlahnya terus meningkat dari tahun ke tahun, tapi efektifitasnya rupanya masih perlu dipertanyakan.<br><br>Kata yang penulisannya tidak sesuai dengan PUEBI dalam paragraf di atas adalah ....`,
+    opts:["gap","target","efektifitasnya","sinkron","pun dengan"],
+    ans:2,
+    exp:`Bentuk baku yang benar adalah "efektivitasnya" (dengan huruf 'v'), bukan "efektifitasnya" (dengan huruf 't'). Kata "gap", "target", "sinkron", dan "pun" sudah ditulis sesuai PUEBI.`
+  },
+  {
+    q:`Perhatikan kutipan cerpen berikut!<br><br>Aku berjalan menyusuri trotoar di bawah tiang-tiang lampu yang cahayanya memendar redup menerangi jalanan kota kecil ini sambil memikirkan betapa dulu aku tak bisa menerima kesedihan terbaik menjadi bagian dari diriku. Itu adalah masa-masa melelahkan tak terperi. Aku duduk di bangku trotoar dan mengenang lagi kesedihan terbaik itu datang kali pertama.<br><br>Pernyataan yang menjelaskan bahwa latar tempat dan waktu dalam kutipan cerpen tersebut adalah di sebuah jalan, di malam hari yaitu ....`,
+    opts:["Tokoh aku berjalan menyusuri trotoar di bawah tiang-tiang lampu yang cahayanya memendar redup.","Tokoh aku duduk di bangku trotoar dan mengenang lagi saat kesedihan terbaiknya datang kali pertama.","Adanya masa-masa melelahkan tak terperi pada malam hari.","Lampu-lampu yang menyala begitu terang saat tokoh aku mengenang masa lalunya.","Adanya gambaran bahwa tokoh aku seperti ingin memastikan bahwa bentuknya masih sama sampai sekarang."],
+    ans:0,
+    exp:`Latar tempat (trotoar/jalanan kota) dan waktu (malam hari) ditunjukkan oleh frasa "menyusuri trotoar di bawah tiang-tiang lampu yang cahayanya memendar redup". Cahaya "memendar redup" mengindikasikan situasi malam hari.`
+  },
+  {
+    q:`Bacalah kedua paragraf berikut!<br><br><strong>Paragraf 1:</strong> Gempa magnitudo 7,4 mengguncang Kabupaten Donggala, Sulawesi Tengah, Jumat (28/9/2018). Gempa beruntun meski berpusat di Donggala, namun dirasakan hampir di setiap wilayah di provinsi ini. Data sementara, satu orang meninggal, 10 terluka dan sejumlah rumah rusak. Selain itu, BMKG menyatakan tsunami setinggi kurang lebih 1–2 meter menghantam Palu, Donggala dan Mamuju.<br><br><strong>Paragraf 2:</strong> Gempa bermagnitudo 7,7 mengakibatkan kerusakan parah Jumat (28/9/2018), masih mengungsi ke jalan raya hingga saat ini. Miftah, warga Palu Timur, yang akhirnya sempat dikontak dari Gorontalo mengatakan, dia dan keluarga belum memikirkan akan mengungsi ke mana. Selain rusaknya pemukiman warga, jaringan telekomunikasi di Kota Palu mengalami blackout atau putus pasca-rangkaian gempa bumi.<br><br>Kedua paragraf di atas membentuk hubungan ... .`,
+    opts:["pertentangan","sebab-akibat","akibat-sebab","pertautan","perbandingan"],
+    ans:3,
+    exp:`Kedua paragraf membahas peristiwa yang sama (gempa Sulawesi Tengah, 28/9/2018) tetapi dari aspek berbeda. Paragraf 1 membahas data awal gempa, paragraf 2 membahas dampak lanjutan. Hubungannya adalah pertautan (penghubungan antarinformasi tentang satu topik yang sama).`
+  },
+  {
+    q:`Cermati paragraf berikut!<br><br>Sebuah tujuan memberikan motivasi yang kuat untuk meraihnya. Kita akan berusaha berpikir bagaimana cara mencapai tujuan tersebut. Sebagai ilustrasi, saya meletakkan tujuan di sisir saya ini. Setiap kali saya menyisir, saya diingatkan akan tujuan tersebut. Si Nunim yang ahli komputer, tujuan tersebut dapat ditaruh di wallpaper komputernya agar setiap kali membuka komputernya selalu ingat tujuan.<br><br>Simpulan paragraf tersebut adalah &hellip;.`,
+    opts:["Sebuah tujuan akan memberikan motivasi yang kuat","Tujuan dapat diibaratkan dengan kerja sebuah sisir.","Bagaimana berpikir untuk mencapai tujuan.","Motivasi yang kuat akan memberikan hasil yang baik.","Komputer yang baik dapat memberikan inspirasi yang kuat."],
+    ans:0,
+    exp:`Kalimat pertama "Sebuah tujuan memberikan motivasi yang kuat untuk meraihnya" merupakan kalimat umum/ide pokok. Contoh ilustrasi berikutnya hanyalah pendukung. Simpulan paragraf adalah ide pokoknya: tujuan memberikan motivasi kuat.`
+  },
+  {
+    q:`Bacalah paragraf berikut!<br><br>1) Beberapa bulan lagi Winarto akan pensiun dari pekerjaannya, sebagai seorang guru. 2) Setelah pensiun, ia berencana untuk kembali ke desanya. 3) Kegemarannya bertanam akan kembali ia buktikan. 4) Di angan-angan sudah ada setumpuk keinginan dan harapan yang segera ia wujudkan. 5) Dua tahun kemudian semua yang ia tanam sudah membuahkan hasil seperti yang diobsesikan.<br><br>Kata yang bersinonim dalam paragraf tersebut terdapat dalam nomor&hellip;`,
+    opts:["1","2","3","4","5"],
+    ans:3,
+    exp:`Pada kalimat nomor (4) terdapat kata "keinginan" dan "harapan" yang merupakan sinonim (keduanya bermakna hasrat/desakan hati untuk mendapatkan sesuatu). Tidak ada kalimat lain yang memuat pasangan kata bersinonim.`
+  },
+  {
+    q:`Cermati paragraf berikut!<br><br>Walaupun dianggap sebagai gulma, eceng gondok juga mempunyai manfaat. Eceng gondok dapat dijadikan peluang usaha sebagai bahan dasar kerajinan tangan. Bagian tumbuhan eceng gondok yang sudah dikeringkan ternyata bisa dimanfaatkan sebagai bahan baku pembuatan tas, kopor, sandal, keranjang, tatakan gelas, tikar, dan sebagainya. Akhir-akhir ini eceng gondok juga banyak dimanfaatkan untuk mendukung industri mebel, yakni sebagai pengganti rotan yang harganya semakin melangit.<br><br>Kalimat tanya yang sesuai isi paragraf di atas adalah ... .`,
+    opts:["Apa saja kerajinan yang bisa dibuat dari eceng gondok?","Mengapa eceng gondok dianggap gulma?","Mengapa eceng gondok dapat dijadikan pengganti rotan?","Bagian eceng gondok yang mana yang biasa dikeringkan?","Dimanfaatkan untuk apakah bagian eceng gondok yang masih basah?"],
+    ans:0,
+    exp:`Paragraf secara eksplisit menyebutkan berbagai produk kerajinan dari eceng gondok: tas, kopor, sandal, keranjang, tatakan gelas, tikar, dan furniture. Pertanyaan "Apa saja kerajinan yang bisa dibuat dari eceng gondok?" dapat langsung dijawab dari informasi dalam paragraf.`
+  },
+  {
+    q:`Cermati kutipan teks berikut!<br><br>Padatnya aktivitas ayah dan bunda terekam kuat dalam benakku. Kerja keras seakan jadi menu wajib bagiku. Namun, ada hal yang menjadi titik lemahku. Dua kali tangisku pecah ketika cita-citaku tak tersampaikan. Pertama, ketika gagal masuk fakultas kedokteran karena faktor biaya. Kuingat kata-kata bunda di telingaku.<br>"Kita tak cukup uang untuk kamu masuk Fakultas Kedokteran. Sabar ya, Nak!" ucap Bunda lembut, tapi pasti.<br>Kedua, ketika gagal mendaftar ke STPDN karena tinggi badan kurang. Kegagalan itu tentu saja membuatku terluka. Ayah Bunda tiada putus-putusnya membangkitkan diriku hingga kedua kakiku benar-benar mampu berpijak.<br><em>(Meraih Impian, Dede Mustika)</em><br><br>Amanat kutipan cerpen tersebut adalah &hellip; .`,
+    opts:["Hati-hati dalam menentukan pilihan hidup","Hormati orang tua dengan mendengarkan nasihatnya","Jangan melawan apa yang dikatakan orang tua","Jangan mudah menyerah walau hidup terasa pahit","Hati-hati dalam bertindak agar tidak menyesal"],
+    ans:3,
+    exp:`Kutipan menceritakan tokoh yang dua kali mengalami kegagalan (gagal masuk kedokteran dan STPDN), tetapi orang tuanya terus membangkitkan semangatnya hingga akhirnya mampu berdiri. Amanatnya adalah jangan mudah menyerah menghadapi kegagalan walau keadaan terasa pahit.`
+  }
+];
+
+// ==========================================
+// VARIABEL GLOBAL APLIKASI
+// ==========================================
+let shuffledQuestions = [];
+let currentIndex = 0;
+let score = 0;
+let answered = []; // array of {selected, isCorrect}
+let timerInterval = null;
+let totalSeconds = 3600; // 60 menit
+let startTime = null;
+let quizFinished = false;
+
+const LETTERS = ['A','B','C','D','E'];
+const TOTAL = 50;
+
+// ==========================================
+// FUNGSI UTILITAS
+// ==========================================
+
+// Fisher-Yates shuffle
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// Format detik menjadi MM:SS
+function formatTime(sec) {
+  const m = Math.floor(sec / 60);
+  const s = sec % 60;
+  return String(m).padStart(2,'0') + ':' + String(s).padStart(2,'0');
+}
+
+// Tampilkan toast notifikasi
+function showToast(message, type) {
+  const t = document.getElementById('toast');
+  t.className = 'toast toast-' + type + ' show';
+  t.innerHTML = '<i class="fas fa-' + (type === 'correct' ? 'check-circle' : type === 'wrong' ? 'times-circle' : 'exclamation-triangle') + '"></i> ' + message;
+  clearTimeout(t._timeout);
+  t._timeout = setTimeout(() => { t.classList.remove('show'); }, 2200);
+}
+
+// Pindah layar
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+// ==========================================
+// TIMER
+// ==========================================
+function startTimer() {
+  totalSeconds = 3600;
+  startTime = Date.now();
+  updateTimerDisplay();
+  timerInterval = setInterval(() => {
+    totalSeconds--;
+    if (totalSeconds <= 0) {
+      totalSeconds = 0;
+      clearInterval(timerInterval);
+      if (!quizFinished) {
+        document.getElementById('timeUpModal').classList.add('show');
+      }
+    }
+    updateTimerDisplay();
+  }, 1000);
+}
+
+function updateTimerDisplay() {
+  const display = document.getElementById('timerDisplay');
+  display.textContent = formatTime(totalSeconds);
+  const box = document.getElementById('timerBox');
+  if (totalSeconds <= 300) { // 5 menit terakhir
+    box.classList.add('warning');
+  } else {
+    box.classList.remove('warning');
+  }
+}
+
+function stopTimer() {
+  clearInterval(timerInterval);
+}
+
+// ==========================================
+// MULAI KUIS
+// ==========================================
+function startQuiz() {
+  quizFinished = false;
+  // Acak urutan soal
+  shuffledQuestions = shuffle(ALL_QUESTIONS);
+  currentIndex = 0;
+  score = 0;
+  answered = new Array(TOTAL).fill(null);
+
+  // Bangun peta soal
+  buildQuestionMap();
+
+  // Tampilkan layar kuis
+  showScreen('quizScreen');
+
+  // Mulai timer
+  startTimer();
+
+  // Tampilkan soal pertama
+  renderQuestion();
+}
+
+// ==========================================
+// PETA SOAL (50 kotak kecil)
+// ==========================================
+function buildQuestionMap() {
+  const map = document.getElementById('questionMap');
+  map.innerHTML = '';
+  for (let i = 0; i < TOTAL; i++) {
+    const dot = document.createElement('div');
+    dot.className = 'qmap-dot';
+    dot.textContent = i + 1;
+    dot.id = 'qmap-' + i;
+    map.appendChild(dot);
+  }
+}
+
+function updateQuestionMap() {
+  for (let i = 0; i < TOTAL; i++) {
+    const dot = document.getElementById('qmap-' + i);
+    dot.className = 'qmap-dot';
+    if (i === currentIndex) {
+      dot.classList.add('current');
+    } else if (answered[i] !== null) {
+      dot.classList.add(answered[i].isCorrect ? 'answered-correct' : 'answered-wrong');
+    }
+  }
+}
+
+// ==========================================
+// RENDER SOAL
+// ==========================================
+function renderQuestion() {
+  const q = shuffledQuestions[currentIndex];
+  const idx = currentIndex;
+
+  // Update header
+  document.getElementById('currentNum').textContent = idx + 1;
+  document.getElementById('progressBar').style.width = ((idx + 1) / TOTAL * 100) + '%';
+
+  // Update peta
+  updateQuestionMap();
+
+  // Soal
+  document.getElementById('questionLabel').textContent = 'SOAL ' + (idx + 1);
+  document.getElementById('questionText').innerHTML = q.q;
+
+  // Opsi
+  const list = document.getElementById('optionsList');
+  list.innerHTML = '';
+
+  // Jika sudah dijawab, tampilkan status
+  const alreadyAnswered = answered[idx] !== null;
+
+  q.opts.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.setAttribute('role', 'radio');
+    btn.setAttribute('aria-checked', 'false');
+    btn.innerHTML = '<span class="opt-letter">' + LETTERS[i] + '</span><span>' + opt + '</span>';
+
+    if (alreadyAnswered) {
+      btn.classList.add('disabled');
+      if (i === q.ans) {
+        btn.classList.add('correct');
+        btn.setAttribute('aria-checked', 'true');
+      }
+      if (i === answered[idx].selected && !answered[idx].isCorrect) {
+        btn.classList.add('wrong');
+      }
+    } else {
+      btn.addEventListener('click', () => selectAnswer(i));
+    }
+
+    list.appendChild(btn);
+  });
+
+  // Pembahasan
+  const expBox = document.getElementById('explanationBox');
+  if (alreadyAnswered) {
+    expBox.classList.add('show');
+    document.getElementById('explanationText').innerHTML = '<strong>Jawaban benar: ' + LETTERS[q.ans] + '.</strong> ' + q.exp;
+  } else {
+    expBox.classList.remove('show');
+  }
+
+  // Tombol lanjut
+  const btnNext = document.getElementById('btnNext');
+  if (alreadyAnswered) {
+    btnNext.disabled = false;
+    btnNext.innerHTML = idx < TOTAL - 1 ? 'Selanjutnya <i class="fas fa-arrow-right"></i>' : 'Lihat Hasil <i class="fas fa-chart-bar"></i>';
+  } else {
+    btnNext.disabled = true;
+    btnNext.innerHTML = 'Selanjutnya <i class="fas fa-arrow-right"></i>';
+  }
+
+  // Scroll ke atas
+  document.getElementById('quizScreen').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// ==========================================
+// PILIH JAWABAN
+// ==========================================
+function selectAnswer(selected) {
+  if (answered[currentIndex] !== null || quizFinished) return;
+
+  const q = shuffledQuestions[currentIndex];
+  const isCorrect = selected === q.ans;
+
+  answered[currentIndex] = { selected, isCorrect };
+  if (isCorrect) score++;
+
+  // Toast
+  if (isCorrect) {
+    showToast('Benar! Jawaban tepat.', 'correct');
+  } else {
+    showToast('Salah! Jawaban benar: ' + LETTERS[q.ans], 'wrong');
+  }
+
+  // Update tampilan opsi
+  const buttons = document.querySelectorAll('.option-btn');
+  buttons.forEach((btn, i) => {
+    btn.classList.add('disabled');
+    btn.removeEventListener('click', selectAnswer);
+    if (i === q.ans) {
+      btn.classList.add('correct');
+    }
+    if (i === selected && !isCorrect) {
+      btn.classList.add('wrong');
+    }
+  });
+
+  // Tampilkan pembahasan
+  const expBox = document.getElementById('explanationBox');
+  expBox.classList.add('show');
+  document.getElementById('explanationText').innerHTML = '<strong>Jawaban benar: ' + LETTERS[q.ans] + '.</strong> ' + q.exp;
+
+  // Aktifkan tombol lanjut
+  const btnNext = document.getElementById('btnNext');
+  btnNext.disabled = false;
+  btnNext.innerHTML = currentIndex < TOTAL - 1 ? 'Selanjutnya <i class="fas fa-arrow-right"></i>' : 'Lihat Hasil <i class="fas fa-chart-bar"></i>';
+
+  // Update peta
+  updateQuestionMap();
+}
+
+// ==========================================
+// SOAL SELANJUTNYA
+// ==========================================
+function nextQuestion() {
+  if (currentIndex < TOTAL - 1) {
+    currentIndex++;
+    renderQuestion();
+  } else {
+    finishQuiz();
+  }
+}
+
+// ==========================================
+// SELESAI KUIS
+// ==========================================
+function finishQuiz() {
+  if (quizFinished) return;
+  quizFinished = true;
+  stopTimer();
+
+  // Tutup modal jika terbuka
+  document.getElementById('timeUpModal').classList.remove('show');
+
+  // Hitung waktu yang digunakan
+  const elapsed = Math.floor((Date.now() - startTime) / 1000);
+  const wrong = TOTAL - score;
+
+  // Hitung yang tidak dijawab
+  const unanswered = answered.filter(a => a === null).length;
+
+  // Tampilkan layar hasil
+  showScreen('resultScreen');
+
+  // Icon berdasarkan skor
+  const pct = score / TOTAL;
+  let icon = '';
+  if (pct >= 0.8) icon = '<i class="fas fa-trophy" style="color:var(--accent)"></i>';
+  else if (pct >= 0.6) icon = '<i class="fas fa-medal" style="color:var(--accent)"></i>';
+  else if (pct >= 0.4) icon = '<i class="fas fa-star-half-alt" style="color:var(--text-secondary)"></i>';
+  else icon = '<i class="fas fa-book-reader" style="color:var(--text-secondary)"></i>';
+
+  document.getElementById('resultIcon').innerHTML = icon;
+  document.getElementById('resultScore').textContent = score;
+  document.getElementById('resultLabel').textContent = 'dari ' + TOTAL + ' soal benar' + (unanswered > 0 ? ' (' + unanswered + ' tidak dijawab)' : '');
+  document.getElementById('statCorrect').textContent = score;
+  document.getElementById('statWrong').textContent = wrong;
+  document.getElementById('statTime').textContent = formatTime(elapsed);
+
+  // Confetti jika skor bagus
+  if (pct >= 0.7) {
+    launchConfetti();
+  }
+
+  // Scroll ke atas
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ==========================================
+// ULANGI LATIHAN
+// ==========================================
+function restartQuiz() {
+  stopTimer();
+  showScreen('startScreen');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ==========================================
+// EFEK CONFETTI
+// ==========================================
+function launchConfetti() {
+  const canvas = document.getElementById('confettiCanvas');
+  const ctx = canvas.getContext('2d');
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+
+  const colors = ['#E8A838','#FBBF24','#10B981','#6366F1','#EC4899','#FAFAFA','#F59E0B'];
+  const particles = [];
+
+  for (let i = 0; i < 150; i++) {
+    particles.push({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height - canvas.height,
+      w: Math.random() * 10 + 4,
+      h: Math.random() * 6 + 3,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      vx: (Math.random() - 0.5) * 4,
+      vy: Math.random() * 3 + 2,
+      rot: Math.random() * 360,
+      rotSpeed: (Math.random() - 0.5) * 10,
+      opacity: 1
+    });
+  }
+
+  let frame = 0;
+  const maxFrames = 180;
+
+  function animate() {
+    if (frame > maxFrames) {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      return;
+    }
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    particles.forEach(p => {
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += 0.05;
+      p.rot += p.rotSpeed;
+      if (frame > maxFrames - 40) {
+        p.opacity = Math.max(0, p.opacity - 0.025);
+      }
+
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot * Math.PI / 180);
+      ctx.globalAlpha = p.opacity;
+      ctx.fillStyle = p.color;
+      ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+      ctx.restore();
+    });
+
+    frame++;
+    requestAnimationFrame(animate);
+  }
+  animate();
+}
+
+// Handle resize untuk confetti canvas
+window.addEventListener('resize', () => {
+  const c = document.getElementById('confettiCanvas');
+  c.width = window.innerWidth;
+  c.height = window.innerHeight;
+});
+
+// Keyboard shortcut: 1-5 untuk pilih jawaban, Enter untuk lanjut
+document.addEventListener('keydown', (e) => {
+  if (!document.getElementById('quizScreen').classList.contains('active')) return;
+  if (quizFinished) return;
+
+  // Angka 1-5 untuk memilih opsi
+  const num = parseInt(e.key);
+  if (num >= 1 && num <= 5 && answered[currentIndex] === null) {
+    selectAnswer(num - 1);
+  }
+
+  // Enter untuk lanjut
+  if (e.key === 'Enter' && answered[currentIndex] !== null) {
+    nextQuestion();
+  }
+});
+</script>
+</body>
+</html>
